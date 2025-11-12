@@ -1,0 +1,50 @@
+{
+  "_comment": "NYC Traffic Anomaly Detection - MCP Configuration",
+  "_project": "Hybrid deterministic + LLM traffic analysis using NYC DOT Traffic Speeds data",
+  "_path_note": "This file is at nyc-traffic-anomaly-detection/.cursor/mcp.json",
+  "_directory_structure": [
+    "Code/",
+    "  ├── civic-ai-tools/                  # Infrastructure (shared)",
+    "  ├── opengov-mcp-server/              # MCP server (shared)",
+    "  └── nyc-traffic-anomaly-detection/  # THIS PROJECT",
+    "      └── .cursor/mcp.json             # THIS FILE"
+  ],
+
+  "mcpServers": {
+    "opengov-nyc": {
+      "command": "node",
+      "args": ["../../opengov-mcp-server/dist/index.js"],
+      "env": {
+        "DEFAULT_DOMAIN": "data.cityofnewyork.us",
+        "SOCRATA_APP_TOKEN": "",
+        "PORT": "10000",
+        "CACHE_ENABLED": "true",
+        "LOG_LEVEL": "info"
+      }
+    },
+    "data-commons": {
+      "command": "datacommons-mcp",
+      "args": ["serve", "--stdio"],
+      "env": {
+        "DC_API_ROOT": "https://datacommons.org"
+      }
+    }
+  },
+
+  "skills": [
+    "../../civic-ai-tools/skills/opengov-mcp-companion"
+  ],
+
+  "_datasets": {
+    "primary": "DOT Traffic Speeds NBE (i4gi-tjb9)",
+    "fields": "link_id, speed, data_as_of, borough, link_name",
+    "update_frequency": "~15 minutes"
+  },
+
+  "_analysis_approach": {
+    "deterministic": "Threshold-based alerts (speed < 10 mph = critical)",
+    "llm_trigger": "5+ severe slowdowns OR unusual patterns",
+    "llm_analysis": "Event detection, false positive filtering",
+    "output": "Comparison showing LLM value in reducing alerts"
+  }
+}
